@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDEA Cipher — Sistem Keamanan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f6fa;
+    --surface: #ffffff;
+    --border: #e2e5ed;
+    --border-focus: #4f8ef7;
+    --text: #1a1d23;
+    --text-muted: #6b7280;
+    --text-hint: #9ca3af;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --accent-hover: #1d4ed8;
+    --success: #059669;
+    --success-light: #ecfdf5;
+    --danger: #dc2626;
+    --danger-light: #fef2f2;
+    --warning-light: #fffbeb;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo svg { width: 18px; height: 18px; fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; }
+
+  .header-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .header-title span { color: var(--accent); }
+
+  .header-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-left: 2px;
+  }
+
+  .header-badge {
+    margin-left: auto;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid #bfdbfe;
+  }
+
+  /* ── Layout ── */
+  main {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ── Mode Toggle ── */
+  .mode-toggle {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .mode-btn {
+    padding: 7px 20px;
+    border: none;
+    border-radius: 7px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text-muted);
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .mode-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  .mode-btn.active {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 1px 3px rgba(37,99,235,0.3);
+  }
+
+  .mode-btn:not(.active):hover { background: var(--bg); color: var(--text); }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1rem;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Fields ── */
+  .field { margin-bottom: 1.1rem; }
+
+  .field-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 5px;
+  }
+
+  .field-label span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.01em;
+  }
+
+  .field-hint {
+    font-size: 11px;
+    color: var(--text-hint);
+  }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 9px 12px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    resize: vertical;
+  }
+
+  textarea { min-height: 90px; line-height: 1.5; }
+
+  textarea:focus, input[type="text"]:focus {
+    border-color: var(--border-focus);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(79,142,247,0.12);
+  }
+
+  .key-row { position: relative; }
+
+  .key-row input { padding-right: 80px; }
+
+  .key-counter {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text-hint);
+    background: var(--bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    transition: all 0.15s;
+    pointer-events: none;
+  }
+
+  .key-counter.valid {
+    color: var(--success);
+    background: var(--success-light);
+    border-color: #a7f3d0;
+  }
+
+  .key-counter.invalid {
+    color: var(--danger);
+    background: var(--danger-light);
+    border-color: #fecaca;
+  }
+
+  .field-note {
+    font-size: 11px;
+    color: var(--text-hint);
+    margin-top: 5px;
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  /* ── Buttons ── */
+  .btn-row { display: flex; gap: 8px; margin-top: 1.25rem; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 20px;
+    border-radius: var(--radius-sm);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; flex-shrink: 0; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 1px 3px rgba(37,99,235,0.25);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover { background: var(--bg); color: var(--text); }
+
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none !important; }
+
+  /* ── Error ── */
+  .error-msg {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--danger-light);
+    border: 1px solid #fecaca;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--danger);
+    display: none;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .error-msg.show { display: flex; }
+  .error-msg svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; }
+
+  /* ── Output ── */
+  .output-card { display: none; }
+  .output-card.show {
+    display: block;
+    animation: fadeUp 0.25s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .output-field { margin-bottom: 1rem; }
+
+  .output-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .output-value {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--text);
+    word-break: break-all;
+    line-height: 1.6;
+    position: relative;
+  }
+
+  .output-value.success-style {
+    background: var(--success-light);
+    border-color: #a7f3d0;
+    color: #065f46;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 8px; right: 8px;
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: var(--sans);
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .copy-btn svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2; }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .copy-btn.copied { background: var(--success-light); border-color: #a7f3d0; color: var(--success); }
+
+  /* ── Subkey chips ── */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+  .chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    background: var(--accent-light);
+    color: var(--accent);
+    border: 1px solid #bfdbfe;
+    border-radius: 4px;
+  }
+
+  .chip.muted {
+    background: var(--bg);
+    color: var(--text-hint);
+    border-color: var(--border);
+  }
+
+  /* ── Block detail table ── */
+  details {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin-top: 1rem;
+  }
+
+  summary {
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--bg);
+    cursor: pointer;
+    user-select: none;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  summary:hover { color: var(--text); background: #f0f1f5; }
+
+  summary svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  th {
+    padding: 7px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: left;
+    background: #fafafa;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  td {
+    padding: 7px 12px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text);
+    border-bottom: 1px solid #f3f4f6;
+    word-break: break-all;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafbff; }
+
+  /* ── Spinner ── */
+  .spinner {
+    width: 13px; height: 13px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.65s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    font-size: 12px;
+    color: var(--text-hint);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+  </div>
+  <div>
+    <div class="header-title">IDEA <span>Cipher</span></div>
+  </div>
+  <span class="header-sub">International Data Encryption Algorithm</span>
+  <div class="header-badge">Sistem Keamanan</div>
+</header>
+
+<main>
+
+  <!-- Mode Toggle -->
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="btnEnc" onclick="setMode('encrypt')">
+      <svg viewBox="0 0 24 24"><path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/><path d="M12 12L20 7.5"/><path d="M12 12V21"/><path d="M12 12L4 7.5"/></svg>
+      Enkripsi
+    </button>
+    <button class="mode-btn" id="btnDec" onclick="setMode('decrypt')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>
+      Dekripsi
+    </button>
+  </div>
+
+  <!-- Input Card -->
+  <div class="card">
+    <div class="section-label">Input</div>
+
+    <div class="field" id="fieldPlaintext">
+      <div class="field-label">
+        <span>Plaintext</span>
+        <span class="field-hint">Pesan yang akan dienkripsi</span>
+      </div>
+      <textarea id="inputPlaintext" placeholder="Ketik pesan di sini..."></textarea>
+    </div>
+
+    <div class="field" id="fieldCiphertext" style="display:none">
+      <div class="field-label">
+        <span>Ciphertext (Hex)</span>
+        <span class="field-hint">Hasil enkripsi dalam format hexadecimal</span>
+      </div>
+      <textarea id="inputCiphertext" placeholder="Paste ciphertext hex di sini..."></textarea>
+    </div>
+
+    <div class="field">
+      <div class="field-label">
+        <span>Kunci 128-bit</span>
+        <span class="field-hint">32 karakter hexadecimal</span>
+      </div>
+      <div class="key-row">
+        <input type="text" id="inputKey"
+          placeholder="Contoh: 00112233445566778899aabbccddeeff"
+          maxlength="32" oninput="updateKeyLen()" autocomplete="off" spellcheck="false">
+        <span class="key-counter" id="keyCounter">0/32</span>
+      </div>
+      <div class="field-note">
+        <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        Hanya karakter 0–9 dan a–f &nbsp;·&nbsp; Contoh: <code style="font-family:var(--mono);font-size:10.5px;background:var(--bg);padding:1px 5px;border-radius:3px;border:1px solid var(--border)">00112233445566778899aabbccddeeff</code>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnSubmit" onclick="submit()">
+        <svg id="btnIconSvg" viewBox="0 0 24 24"><path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/><path d="M12 12L20 7.5"/><path d="M12 12V21"/><path d="M12 12L4 7.5"/></svg>
+        <span id="btnLabel">Enkripsi</span>
+      </button>
+      <button class="btn btn-secondary" onclick="resetForm()">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        Reset
+      </button>
+    </div>
+
+    <div class="error-msg" id="errorBox">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+      <span id="errorText"></span>
+    </div>
+  </div>
+
+  <!-- Output Card -->
+  <div class="card output-card" id="outputCard">
+    <div class="section-label" id="outputLabel">Hasil Enkripsi</div>
+
+    <!-- Encrypt outputs -->
+    <div id="encOutputs">
+      <div class="output-field">
+        <div class="output-label">Ciphertext — Hexadecimal</div>
+        <div class="output-value" id="outHex" style="padding-right:80px">—
+          <button class="copy-btn" onclick="copyText('outHex', this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="output-field">
+        <div class="output-label">Ciphertext — Base64</div>
+        <div class="output-value" id="outBase64" style="padding-right:80px">—
+          <button class="copy-btn" onclick="copyText('outBase64', this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="output-field">
+        <div class="output-label">Preview Subkey (6 dari 52)</div>
+        <div class="chips" id="subkeyChips"></div>
+      </div>
+
+      <details>
+        <summary>
+          <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          Detail per blok 64-bit
+        </summary>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:50px">#</th>
+              <th>Plaintext Blok (hex)</th>
+              <th>Ciphertext Blok (hex)</th>
+            </tr>
+          </thead>
+          <tbody id="blockBody"></tbody>
+        </table>
+      </details>
+    </div>
+
+    <!-- Decrypt output -->
+    <div id="decOutputs" style="display:none">
+      <div class="output-field">
+        <div class="output-label">Hasil Dekripsi — Plaintext</div>
+        <div class="output-value success-style" id="outPlain" style="padding-right:80px">—
+          <button class="copy-btn" onclick="copyText('outPlain', this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  IDEA Cipher &nbsp;·&nbsp; Sistem Keamanan 2026
+</footer>
+
+<script>
+  let mode = 'encrypt';
+
+  function setMode(m) {
+    mode = m;
+    const isEnc = m === 'encrypt';
+    document.getElementById('btnEnc').className = 'mode-btn' + (isEnc ? ' active' : '');
+    document.getElementById('btnDec').className = 'mode-btn' + (!isEnc ? ' active' : '');
+    document.getElementById('fieldPlaintext').style.display = isEnc ? '' : 'none';
+    document.getElementById('fieldCiphertext').style.display = isEnc ? 'none' : '';
+    document.getElementById('btnLabel').textContent = isEnc ? 'Enkripsi' : 'Dekripsi';
+    document.getElementById('encOutputs').style.display = isEnc ? '' : 'none';
+    document.getElementById('decOutputs').style.display = isEnc ? 'none' : '';
+    document.getElementById('outputLabel').textContent = isEnc ? 'Hasil Enkripsi' : 'Hasil Dekripsi';
+    hideError();
+    document.getElementById('outputCard').classList.remove('show');
+  }
+
+  function updateKeyLen() {
+    const v = document.getElementById('inputKey').value;
+    const el = document.getElementById('keyCounter');
+    el.textContent = v.length + '/32';
+    el.className = 'key-counter' + (v.length === 0 ? '' : v.length === 32 ? ' valid' : ' invalid');
+  }
+
+  function showError(msg) {
+    const box = document.getElementById('errorBox');
+    document.getElementById('errorText').textContent = msg;
+    box.classList.add('show');
+  }
+
+  function hideError() {
+    document.getElementById('errorBox').classList.remove('show');
+  }
+
+  async function submit() {
+    hideError();
+    const key = document.getElementById('inputKey').value.trim().toLowerCase();
+    const btn = document.getElementById('btnSubmit');
+
+    if (key.length !== 32) { showError('Kunci harus tepat 32 karakter hexadecimal (128-bit).'); return; }
+    if (!/^[0-9a-f]{32}$/.test(key)) { showError('Kunci hanya boleh karakter hex: 0-9 dan a-f.'); return; }
+
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> <span>Memproses...</span>';
+
+    try {
+      let res;
+      if (mode === 'encrypt') {
+        const plaintext = document.getElementById('inputPlaintext').value;
+        if (!plaintext) { showError('Plaintext tidak boleh kosong.'); return; }
+        res = await fetch('/encrypt', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ plaintext, key_hex: key })
+        });
+      } else {
+        const ciphertext_hex = document.getElementById('inputCiphertext').value.trim().toLowerCase();
+        if (!ciphertext_hex) { showError('Ciphertext tidak boleh kosong.'); return; }
+        res = await fetch('/decrypt', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ciphertext_hex, key_hex: key })
+        });
+      }
+
+      const data = await res.json();
+      if (!res.ok || data.error) { showError(data.error || 'Terjadi kesalahan.'); return; }
+      renderOutput(data);
+    } catch(e) {
+      showError('Gagal terhubung ke server. Pastikan Flask sudah berjalan.');
+    } finally {
+      btn.disabled = false;
+      const isEnc = mode === 'encrypt';
+      btn.innerHTML = isEnc
+        ? '<svg viewBox="0 0 24 24" width="14" height="14" stroke="white" fill="none" stroke-width="2"><path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/></svg><span>Enkripsi</span>'
+        : '<svg viewBox="0 0 24 24" width="14" height="14" stroke="white" fill="none" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg><span>Dekripsi</span>';
+    }
+  }
+
+  function setOutputText(elId, text) {
+    const el = document.getElementById(elId);
+    const btn = el.querySelector('.copy-btn');
+    el.textContent = text;
+    if (btn) el.appendChild(btn);
+  }
+
+  function renderOutput(data) {
+    const isEnc = mode === 'encrypt';
+    document.getElementById('encOutputs').style.display = isEnc ? '' : 'none';
+    document.getElementById('decOutputs').style.display = isEnc ? 'none' : '';
+    document.getElementById('outputLabel').textContent = isEnc ? 'Hasil Enkripsi' : 'Hasil Dekripsi';
+
+    if (isEnc) {
+      setOutputText('outHex', data.ciphertext_hex);
+      setOutputText('outBase64', data.ciphertext_base64);
+
+      const chips = document.getElementById('subkeyChips');
+      chips.innerHTML = data.subkeys_preview.map(k =>
+        `<span class="chip">${k}</span>`
+      ).join('') + `<span class="chip muted">+46 lainnya...</span>`;
+
+      const tbody = document.getElementById('blockBody');
+      tbody.innerHTML = data.blocks.map(b =>
+        `<tr><td>${b.block_num}</td><td>${b.plaintext_hex}</td><td>${b.ciphertext_hex}</td></tr>`
+      ).join('');
+    } else {
+      setOutputText('outPlain', data.plaintext);
+    }
+    document.getElementById('outputCard').classList.add('show');
+  }
+
+  function resetForm() {
+    document.getElementById('inputPlaintext').value = '';
+    document.getElementById('inputCiphertext').value = '';
+    document.getElementById('inputKey').value = '';
+    updateKeyLen();
+    hideError();
+    document.getElementById('outputCard').classList.remove('show');
+  }
+
+  function copyText(elId, btn) {
+    const el = document.getElementById(elId);
+    const text = (el.dataset.text || el.textContent).replace(/Copy\s*/gi, '').trim();
+    navigator.clipboard.writeText(text).then(() => {
+      btn.classList.add('copied');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Copied';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" fill="none" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy';
+      }, 1500);
+    });
+  }
+</script>
+
+</body>
+</html>
